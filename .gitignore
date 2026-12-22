@@ -6,13 +6,13 @@ build/
 *.p12
 *.jks
 *.keystore
-# Key password for build.sh
+# Local secrets
 .env
 
 # Java language server output, if it is ever pointed at the project folder
 bin/
 
-# Claude Code: .claude/settings.json is shared and tracked; local overrides are not
+# Claude Code: local overrides
 .claude/settings.local.json
 
 # Editor / OS cruft
