@@ -23,17 +23,19 @@ Written for LineageOS 18.1 (Android 11): `minSdkVersion` 29, `targetSdkVersion` 
 
 ## Build & run
 
-JDK, Android SDK, adb and the signing key are already set up in the
-devcontainer; `.env` (gitignored) names the key (`KEYSTORE`) and holds
-`KEY_PASS`. Never install, regenerate or read the key. Everything goes
-through the `Makefile` (`make help` lists targets).
+JDK, Android SDK and adb are already set up in the devcontainer. The release
+key is deliberately **not**: never bring one in, and never ask for it.
+Everything goes through the `Makefile` (`make help` lists targets).
 
-- `make build` — runs `build.sh`, produces a signed `luxtheme.apk`.
+- `make build`: runs `build.sh`, produces `luxtheme-unsigned.apk`. The user
+  signs it on the host (`README.md`, Signing).
+- `make debug`: `luxtheme-debug.apk`, signed with a throwaway key, package
+  `app.luxtheme.debug`, so it installs next to the release.
 - `make test` — compiles `Debouncer` + `DebouncerTest` and runs them on the
   local JVM. No device, no Android classes.
 - `make connect DEVICE_IP=…` — `adb connect` over the network.
-- `make run` — build, `adb install -r`, open the app. `make install` stops
-  after installing.
+- `make run-debug`: build the debug APK, install it, open it. `make install` /
+  `make run` install a `luxtheme.apk` the user signed; they never build.
 - `make logcat`, `make stop`, `make uninstall`, `make clean`.
 
 There is deliberately **no Gradle**. `build.sh` is the whole build:
@@ -46,7 +48,8 @@ There is deliberately **no Gradle**. `build.sh` is the whole build:
    `resources.arsc` uncompressed on a 4-byte boundary (required for
    `targetSdkVersion` 30) and rewrites the dex header's SHA-1 and Adler-32
    (an old D8 release hashed the wrong range; harmless with newer ones)
-5. `tools/Sign.java` — signs with apksig (v1 + v2 + v3) and verifies
+5. `--debug` only: `tools/Sign.java` signs with apksig (v1 + v2 + v3) and
+   verifies
 
 `build.sh` finds its tools from `ANDROID_HOME` (devcontainer) or from a loose
 `TOOLS` directory (see `README.md`). Keep both paths working.
@@ -124,10 +127,7 @@ adaptive launcher icon and the notification icon (vector drawables).
 - Raising `targetSdkVersion` is not a one-line change: 31+ restricts starting
   foreground services from the background, 33 needs the notification
   permission, 34 needs a foreground service type.
-- For any user-visible change: bump `versionCode` and `versionName` in
-  `AndroidManifest.xml`, add an entry to `changelog.md` (Keep a Changelog) and
-  update `README.md` if behaviour or setup changed.
-- Versions are semver: `versionName` is `MAJOR.MINOR.PATCH`,
-  the changelog heading matches, and a release is an annotated tag `vX.Y.Z`.
+- A release bumps `versionCode` by 1 and sets `versionName` to `X.Y.Z`, both in
+  `AndroidManifest.xml`. Nothing else touches them.
 - Never commit `*.p12` / `*.jks` / `*.keystore` or an APK (`.gitignore` covers
   them).

@@ -41,12 +41,11 @@
   "mounts": [
     // Per-project — sign in once per devcontainer
     "source=claude-config-${devcontainerId},target=/home/vscode/.claude,type=volume",
-    // Deliberately NOT ${devcontainerId}: the signing keys and the adb identity
-    // are yours, not this project's, and are shared by every Android project.
-    // android-keys must hold the key that signed the APK already on your
-    // device — see .devcontainer/README.md before the first build.
-    "source=android-keys,target=/home/vscode/.android-keys,type=volume",
-    // adb's own key pair, so the device stays authorised across rebuilds
+    // No signing keys in here, on purpose: releases are signed on the host
+    // (README.md, Signing).
+    // adb's own key pair and the debug key, so the device stays authorised
+    // across rebuilds. Deliberately NOT ${devcontainerId}: shared by every
+    // Android project.
     "source=android-adb,target=/home/vscode/.android,type=volume"
   ],
 
@@ -56,8 +55,6 @@
 
   "containerEnv": {
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
-    // The signing key (KEYSTORE, KEY_PASS) is set in .env, not here: a value
-    // here would override .env.
     // Address of the device for `make connect`, e.g. 192.168.1.50
     "DEVICE_IP": "${localEnv:LUXTHEME_DEVICE_IP}",
     // Auto-update channel for the native install: latest (default) or stable.

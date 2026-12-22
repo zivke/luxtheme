@@ -1,13 +1,16 @@
 # Lux Theme build helpers.
 #
 # In the devcontainer the Android SDK (ANDROID_HOME) and adb are already set
-# up; the signing key is named in .env. See .devcontainer/README.md. Outside it, set
-# ANDROID_HOME or TOOLS yourself as README.md describes.
+# up. The release key is deliberately not there: see README.md, Signing. Outside it,
+# set ANDROID_HOME or TOOLS yourself as README.md describes.
 # Override any variable on the command line, e.g. `make run DEVICE=192.168.1.50:5555`.
 
 PACKAGE   ?= app.luxtheme
 ACTIVITY  ?= .MainActivity
+# Signed on the host (README.md, Signing); the container only builds UNSIGNED and DEBUG_APK.
 APK       ?= luxtheme.apk
+UNSIGNED  := luxtheme-unsigned.apk
+DEBUG_APK := luxtheme-debug.apk
 ADB_PORT  ?= 5555
 # Address for `make connect`. Set LUXTHEME_DEVICE_IP on the host to preset it.
 DEVICE_IP ?=
@@ -18,11 +21,15 @@ ADB       := adb $(if $(DEVICE),-s $(DEVICE))
 TEST_OUT  := build/test
 
 .DEFAULT_GOAL := build
-.PHONY: build test connect install run stop uninstall logcat clean help
+.PHONY: build debug test connect install run install-debug run-debug stop uninstall logcat clean help
 
-## build: compile, package and sign luxtheme.apk
+## build: the release APK, unsigned (luxtheme-unsigned.apk)
 build:
 	./build.sh
+
+## debug: the debug APK (luxtheme-debug.apk), a separate app next to the release
+debug:
+	./build.sh --debug
 
 ## test: run the debounce-logic test on the local JVM (no device needed)
 test:
@@ -38,13 +45,22 @@ connect:
 	adb connect $(DEVICE_IP):$(ADB_PORT)
 	adb devices
 
-## install: build, then install the APK on the device, keeping its settings
-install: build
+## install: install the signed luxtheme.apk, keeping the app's settings; doesn't build or sign
+install:
+	@[ -f $(APK) ] || { echo ">> no $(APK): sign $(UNSIGNED) on the host first (README.md, Signing)"; exit 1; }
 	$(ADB) install -r $(APK)
 
 ## run: install, then open the app
 run: install
 	$(ADB) shell am start -n $(PACKAGE)/$(ACTIVITY)
+
+## install-debug: build the debug APK and install it
+install-debug: debug
+	$(ADB) install -r $(DEBUG_APK)
+
+## run-debug: install-debug, then open it
+run-debug: install-debug
+	$(ADB) shell am start -n $(PACKAGE).debug/$(PACKAGE)$(ACTIVITY)
 
 ## stop: force-stop the app and its monitor service
 stop:
@@ -62,7 +78,7 @@ logcat:
 
 ## clean: remove build output
 clean:
-	rm -rf build $(APK)
+	rm -rf build $(APK) $(UNSIGNED) $(DEBUG_APK)
 
 ## help: list targets
 help:

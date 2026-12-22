@@ -108,23 +108,24 @@ Without an SDK, put these files in one directory and point `TOOLS` at it:
 TOOLS=/path/to/dir ./build.sh
 ```
 
-Either way the result is `luxtheme.apk` in the repository root.
+Either way the result is `luxtheme-unsigned.apk` in the repository root. Android doesn't install it until it's signed.
+To just try the app, `./build.sh --debug` makes `luxtheme-debug.apk`, signed with a throwaway key. It's a separate app
+(`app.luxtheme.debug`) next to the release: enable the switch in only one of them.
 
-### Signing key
+### Signing
 
-The APK is signed with your own key (JKS or PKCS12), always the same one, so
-every build installs over the previous one. Name it and its password in a
-`.env` file in the repository root (in `.gitignore`):
+Sign with your own key (JKS or PKCS12), always the same one, so every build installs over the previous one. Do it
+outside the dev container, which must never see the key, with `apksigner` from the Android build-tools. It asks for the
+password:
 
 ```sh
-KEYSTORE=/path/to/<your-key>.jks
-KEY_PASS=<password>
+apksigner sign --ks /path/to/<your-key>.jks --out luxtheme.apk luxtheme-unsigned.apk
+apksigner verify --print-certs luxtheme.apk
 ```
 
-`KEY_ALIAS` is only needed if the keystore holds more than one key. Values are
-taken literally; the same variables in the environment win over `.env`. The build stops if the key is missing and never creates
-one. Keys are in `.gitignore` on purpose: whoever has the key can sign updates
-to your installed app. Back it up somewhere private.
+For a release, sign the `luxtheme-unsigned.apk` that GitHub Actions built from the tag (the run's artifacts), not one
+from the dev container. Whoever has the key can sign updates to your installed app: back it up somewhere private, and
+never commit it.
 
 ### Test
 
@@ -141,14 +142,15 @@ and adb, so nothing has to be installed on the host. Open the folder in VS
 Code, choose *Reopen in Container*, then:
 
 ```sh
-make build                           # signed luxtheme.apk
+make debug                           # luxtheme-debug.apk
+make build                           # luxtheme-unsigned.apk
 make test                            # debounce logic on the local JVM
 make connect DEVICE_IP=192.168.1.50  # adb over the network
-make run                             # install on the device and open the app
+make run-debug                       # install the debug APK and open the app
 ```
 
 `make help` lists every target. [.devcontainer/README.md](.devcontainer/README.md)
-covers the signing key, connecting the device and the Claude Code setup.
+covers connecting the device and the Claude Code setup.
 Changes are recorded in [changelog.md](changelog.md).
 
 ## Layout
@@ -159,8 +161,8 @@ Changes are recorded in [changelog.md](changelog.md).
 | `res/` | Layout, strings, icons |
 | `tools/` | Packaging and signing helpers used by `build.sh` |
 | `test/` | JVM test for the debounce logic |
-| `build.sh`, `Makefile` | The build itself, and shortcuts for build, test, install and run |
-| `.devcontainer/`, `.vscode/`, `.claude/`, `CLAUDE.md` | Development environment and editor/assistant configuration |
+| `build.sh`, `Makefile` | The build itself, and shortcuts for build, debug, test, install and run |
+| `.devcontainer/`, `.vscode/`, `.github/`, `CLAUDE.md` | Development environment and editor/assistant configuration |
 
 ## Disclaimer
 

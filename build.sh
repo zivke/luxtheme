@@ -1,14 +1,21 @@
 #!/bin/sh
-# Builds luxtheme.apk without Gradle or Android Studio.
+# Builds Lux Theme without Gradle or Android Studio.
 #
-#   ANDROID_HOME=/path/to/sdk ./build.sh   Android SDK with platform android-30 and any build-tools
-#   TOOLS=/path/to/dir ./build.sh          loose files: aapt2, android-30.jar, d8.jar, d8deps/*.jar, apksig.jar
+#   ./build.sh           luxtheme-unsigned.apk, the release build. It's signed elsewhere (README.md, Signing).
+#   ./build.sh --debug   luxtheme-debug.apk, signed with a throwaway key. Its package is app.luxtheme.debug, so it
+#                        installs next to the release instead of over it.
 #
-# Signing key: KEYSTORE (path to a JKS or PKCS12 file) and KEY_PASS (its
-# password), normally in .env; the environment overrides .env. KEY_ALIAS is
-# only needed if the keystore holds more than one key.
+# The tools come from one of:
+#   ANDROID_HOME=/path/to/sdk   Android SDK with platform android-30 and any build-tools
+#   TOOLS=/path/to/dir          loose files: aapt2, android-30.jar, d8.jar, d8deps/*.jar, apksig.jar
 set -eu
 cd "$(dirname "$0")"
+
+case "${1:-}" in
+    "") DEBUG="" ;;
+    --debug) DEBUG=1 ;;
+    *) echo "usage: ./build.sh [--debug]" >&2; exit 1 ;;
+esac
 
 if [ -n "${TOOLS:-}" ]; then
     AAPT2="$TOOLS/aapt2"
@@ -39,42 +46,10 @@ for f in "$AAPT2" "$ANDROID_JAR" "${D8_CP%%:*}" "$APKSIG_JAR"; do
     fi
 done
 
-# .env holds plain NAME=value lines. Values are taken literally, no shell
-# expansion, so a password may contain $ or spaces; one pair of quotes is removed.
-if [ -f .env ]; then
-    cr=$(printf '\r')
-    while IFS= read -r line || [ -n "$line" ]; do
-        line="${line%"$cr"}"
-        name="${line%%=*}"
-        value="${line#*=}"
-        case "$name" in KEYSTORE|KEY_ALIAS|KEY_PASS) ;; *) continue ;; esac
-        case "$value" in
-            \"*\") value="${value#\"}"; value="${value%\"}" ;;
-            \'*\') value="${value#\'}"; value="${value%\'}" ;;
-        esac
-        # Only the three names above get here, so eval sees no file content.
-        if eval "[ -z \"\${$name:-}\" ]"; then
-            export "$name=$value"
-        fi
-    done < .env
-fi
-
-# The one key the app is signed with. It is never created here: an APK signed
-# with any other key will not install over the app.
-KEY_ALIAS="${KEY_ALIAS:-}"
-if [ -z "${KEYSTORE:-}" ] || [ -z "${KEY_PASS:-}" ]; then
-    echo "Set KEYSTORE and KEY_PASS in .env (see README.md, Signing key)." >&2
-    exit 1
-fi
-if [ ! -f "$KEYSTORE" ]; then
-    echo "Missing signing key: $KEYSTORE" >&2
-    exit 1
-fi
-
 rm -rf build && mkdir -p build/gen build/classes build/dex build/tools
 
 "$AAPT2" compile --dir res -o build/res.zip
-"$AAPT2" link -o build/base.apk -I "$ANDROID_JAR" \
+"$AAPT2" link -o build/base.apk -I "$ANDROID_JAR" ${DEBUG:+--rename-manifest-package app.luxtheme.debug} \
     --manifest AndroidManifest.xml --java build/gen build/res.zip
 
 # --release 8 supplies the lambda bootstrap classes that android.jar leaves out.
@@ -86,7 +61,19 @@ java -cp "$D8_CP" com.android.tools.r8.D8 --release --min-api 29 \
 
 python3 tools/package.py build/base.apk build/dex/classes.dex build/unsigned.apk
 
+if [ -z "$DEBUG" ]; then
+    cp build/unsigned.apk luxtheme-unsigned.apk
+    ls -l luxtheme-unsigned.apk
+    exit 0
+fi
+
+# Android's usual debug key: worth nothing, so it may live in the container.
+DEBUG_KEY="$HOME/.android/debug.keystore"
+if [ ! -f "$DEBUG_KEY" ]; then
+    mkdir -p "$HOME/.android"
+    keytool -genkeypair -keystore "$DEBUG_KEY" -storepass android -keypass android -alias androiddebugkey \
+        -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+fi
 javac -nowarn -cp "$APKSIG_JAR" -d build/tools tools/Sign.java
-java -cp "$APKSIG_JAR:build/tools" Sign "$KEYSTORE" "$KEY_ALIAS" "$KEY_PASS" \
-    build/unsigned.apk luxtheme.apk
-ls -l luxtheme.apk
+java -cp "$APKSIG_JAR:build/tools" Sign "$DEBUG_KEY" androiddebugkey android build/unsigned.apk luxtheme-debug.apk
+ls -l luxtheme-debug.apk

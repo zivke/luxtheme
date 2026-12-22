@@ -31,9 +31,9 @@
     },
     {
       "label": "install + run",
-      "detail": "make run (device must be connected: make connect)",
+      "detail": "make run-debug (device must be connected: make connect)",
       "type": "shell",
-      "command": "make run",
+      "command": "make run-debug",
       "problemMatcher": []
     }
   ]
