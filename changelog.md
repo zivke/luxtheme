@@ -4,7 +4,7 @@ All notable user-visible changes to Lux Theme. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions are the
 `versionName` in `AndroidManifest.xml`.
 
-## [Unreleased]
+## [1.4.1] - 2026-12-24
 
 ### Changed
 - Building: `build.sh` makes `luxtheme-unsigned.apk`, signed outside the dev
