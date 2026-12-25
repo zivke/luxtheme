@@ -7,6 +7,8 @@ All notable user-visible changes to Lux Theme. The format follows
 ## [1.4.1] - 2026-12-24
 
 ### Changed
+- Signed with a new key. To update from 1.4.0 or older, uninstall Lux Theme
+  first, then install this version. The settings are lost.
 - Building: `build.sh` makes `luxtheme-unsigned.apk`, signed outside the dev
   container with `apksigner` (README, *Signing*); it no longer reads a key or
   `.env`. `build.sh --debug` makes a separate debug app with a throwaway key.
