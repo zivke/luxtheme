@@ -6,6 +6,8 @@ All notable user-visible changes to Lux Theme. The format follows
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-26
+
 ### Changed
 - Building with the Android SDK needs `build-tools` 35 or newer. Without an
   SDK, `build.sh --debug` needs a newer `apksig.jar` (README, *Build*).
