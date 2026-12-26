@@ -45,8 +45,8 @@ final class EventLog {
             return;
         }
         file = new File(context.getApplicationContext().getFilesDir(), "events.log");
-        try (BufferedReader in = new BufferedReader(
-                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+        try (BufferedReader in =
+                        new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
             String line;
             while ((line = in.readLine()) != null) {
                 append(line);
@@ -66,8 +66,8 @@ final class EventLog {
             }
             synchronized (lines) {
                 // Own formatter: this can run on any thread and SimpleDateFormat is not thread-safe.
-                append(new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date())
-                        + "  " + head.toString().trim());
+                append(new SimpleDateFormat("MM-dd HH:mm:ss", Locale.US).format(new Date()) + "  "
+                        + head.toString().trim());
                 write(snapshot());
             }
             if (previous != null) {

@@ -1,0 +1,5 @@
+# Python style and checks for `make format` and `make lint`.
+line-length = 120
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]

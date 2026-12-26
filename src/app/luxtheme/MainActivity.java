@@ -105,11 +105,12 @@ public class MainActivity extends Activity implements SensorEventListener {
         } catch (PackageManager.NameNotFoundException e) {
             version = "?";
         }
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.about_title)
-                .setMessage(Html.fromHtml(getString(R.string.about_text, version), Html.FROM_HTML_MODE_COMPACT))
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
+        AlertDialog dialog =
+                new AlertDialog.Builder(this)
+                        .setTitle(R.string.about_title)
+                        .setMessage(Html.fromHtml(getString(R.string.about_text, version), Html.FROM_HTML_MODE_COMPACT))
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
         // Links in a dialog message only respond to taps with a movement method.
         TextView message = dialog.findViewById(android.R.id.message);
         if (message != null) {
@@ -173,10 +174,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             Toast.makeText(this, "Value out of range", Toast.LENGTH_SHORT).show();
             return;
         }
-        prefs.edit()
-                .putFloat(Prefs.THRESHOLD, threshold)
-                .putInt(Prefs.DEBOUNCE, debounce)
-                .apply();
+        prefs.edit().putFloat(Prefs.THRESHOLD, threshold).putInt(Prefs.DEBOUNCE, debounce).apply();
         EventLog.add("Settings saved: dark below " + trim(threshold) + " lx, debounce " + debounce + " s");
         Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
     }

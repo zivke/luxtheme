@@ -1,0 +1,14 @@
+# Java style for `make format`: close to Android's own (AOSP), with 120 columns.
+Language: Java
+BasedOnStyle: Google
+IndentWidth: 4
+ContinuationIndentWidth: 8
+ColumnLimit: 120
+JavaImportGroups: [app, com, android, java]
+AlignOperands: DontAlign
+AlignAfterOpenBracket: DontAlign
+AlignTrailingComments:
+  Kind: Leave
+AllowShortIfStatementsOnASingleLine: WithoutElse
+BreakBeforeBinaryOperators: NonAssignment
+ReflowComments: Never

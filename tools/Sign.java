@@ -34,8 +34,8 @@ public class Sign {
         PrivateKey key = (PrivateKey) ks.getKey(alias, password);
         X509Certificate cert = (X509Certificate) ks.getCertificate(alias);
 
-        ApkSigner.SignerConfig signer = new ApkSigner.SignerConfig.Builder(
-                alias, key, Collections.singletonList(cert)).build();
+        ApkSigner.SignerConfig signer =
+                new ApkSigner.SignerConfig.Builder(alias, key, Collections.singletonList(cert)).build();
         new ApkSigner.Builder(Collections.singletonList(signer))
                 .setInputApk(in)
                 .setOutputApk(out)
@@ -46,8 +46,7 @@ public class Sign {
 
         ApkVerifier.Result r = new ApkVerifier.Builder(out).build().verify();
         // For minSdk 29 the verifier checks only the newest scheme the device would use (v3).
-        System.out.println("verified=" + r.isVerified()
-                + " v3=" + r.isVerifiedUsingV3Scheme());
+        System.out.println("verified=" + r.isVerified() + " v3=" + r.isVerifiedUsingV3Scheme());
         for (ApkVerifier.IssueWithParams e : r.getErrors()) System.out.println("ERROR " + e);
         for (ApkVerifier.IssueWithParams w : r.getWarnings()) System.out.println("WARN " + w);
         if (!r.isVerified()) System.exit(1);

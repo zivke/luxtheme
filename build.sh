@@ -14,7 +14,9 @@ cd "$(dirname "$0")"
 case "${1:-}" in
     "") DEBUG="" ;;
     --debug) DEBUG=1 ;;
-    *) echo "usage: ./build.sh [--debug]" >&2; exit 1 ;;
+    *)
+        echo "usage: ./build.sh [--debug]" >&2; exit 1
+        ;;
 esac
 
 if [ -n "${TOOLS:-}" ]; then

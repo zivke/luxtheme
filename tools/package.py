@@ -4,6 +4,7 @@
 resources.arsc is stored uncompressed on a 4-byte boundary, which Android 11
 requires for apps that target API 30. Everything else is deflated.
 """
+
 import hashlib
 import struct
 import sys

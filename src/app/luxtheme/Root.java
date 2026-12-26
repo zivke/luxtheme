@@ -17,9 +17,7 @@ final class Root {
     private static String run(String command) {
         Process process;
         try {
-            process = new ProcessBuilder("su", "-c", command)
-                    .redirectErrorStream(true)
-                    .start();
+            process = new ProcessBuilder("su", "-c", command).redirectErrorStream(true).start();
         } catch (IOException e) {
             return "su not found – is the device rooted?";
         }

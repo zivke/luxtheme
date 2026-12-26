@@ -14,9 +14,9 @@ sudo chown -R vscode:vscode /home/vscode/.claude /home/vscode/.android
 #   latest — every release as it ships (default)
 #   stable — roughly a week behind, skips releases with major regressions
 if command -v claude >/dev/null 2>&1; then
-  claude update || true
+    claude update || true
 else
-  curl -fsSL https://claude.ai/install.sh | bash -s "${CLAUDE_CHANNEL:-latest}"
+    curl -fsSL https://claude.ai/install.sh | bash -s "${CLAUDE_CHANNEL:-latest}"
 fi
 claude --version || true
 

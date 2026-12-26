@@ -36,9 +36,8 @@ import java.util.concurrent.Executors;
  * A running countdown is saved, so it carries on if Android kills and
  * restarts the process instead of starting again from the full time.
  */
-public class LuxService extends Service
-        implements SensorEventListener, SharedPreferences.OnSharedPreferenceChangeListener {
-
+public class LuxService
+        extends Service implements SensorEventListener, SharedPreferences.OnSharedPreferenceChangeListener {
     private static final String CHANNEL = "monitor";
     private static final int NOTIFICATION_ID = 1;
     /** After a failed switch, wait at least this long before trying again. */
@@ -99,8 +98,8 @@ public class LuxService extends Service
         prefs = Prefs.get(this);
         state = getSharedPreferences("state", MODE_PRIVATE);
 
-        NotificationChannel channel = new NotificationChannel(
-                CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel channel =
+                new NotificationChannel(CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW);
         channel.setShowBadge(false);
         getSystemService(NotificationManager.class).createNotificationChannel(channel);
         startForeground(NOTIFICATION_ID, buildNotification(notificationText));
@@ -109,8 +108,7 @@ public class LuxService extends Service
 
         sensors = getSystemService(SensorManager.class);
         Sensor light = sensors.getDefaultSensor(Sensor.TYPE_LIGHT);
-        hasSensor = light != null
-                && sensors.registerListener(this, light, SensorManager.SENSOR_DELAY_NORMAL);
+        hasSensor = light != null && sensors.registerListener(this, light, SensorManager.SENSOR_DELAY_NORMAL);
         if (!hasSensor) {
             setEvent("No light sensor on this device");
         }
@@ -129,8 +127,8 @@ public class LuxService extends Service
             return;
         }
         handler.removeCallbacks(timer);
-        handler.postDelayed(timer, Math.max(SETTLE_MS,
-                debouncer.nextCheckIn(SystemClock.elapsedRealtime(), debounceMs(), graceMs())));
+        handler.postDelayed(timer,
+                Math.max(SETTLE_MS, debouncer.nextCheckIn(SystemClock.elapsedRealtime(), debounceMs(), graceMs())));
     }
 
     /**
@@ -151,10 +149,9 @@ public class LuxService extends Service
         // The saved times are only comparable within one boot of the device.
         if (killed && sameBoot && candidate != null && since >= 0 && since <= now) {
             long interrupted = state.getLong(S_INTERRUPTED, -1);
-            debouncer.restore(decode(state.getInt(S_STABLE, -1)), candidate, since,
-                    interrupted <= now ? interrupted : -1);
-            detail = "continuing the countdown to " + name(candidate)
-                    + " (" + (now - since) / 1000 + " s so far)";
+            debouncer.restore(
+                    decode(state.getInt(S_STABLE, -1)), candidate, since, interrupted <= now ? interrupted : -1);
+            detail = "continuing the countdown to " + name(candidate) + " (" + (now - since) / 1000 + " s so far)";
         } else {
             int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
             boolean themeDark = night == Configuration.UI_MODE_NIGHT_YES;
@@ -266,8 +263,7 @@ public class LuxService extends Service
     private void logChange(Boolean decision, Boolean before, long beforeSince, boolean wasInterrupted) {
         Boolean after = debouncer.pending();
         if (decision != null) {
-            EventLog.add("Debounce time reached at " + lux() + ": switching to " + name(decision)
-                    + ignored(blips));
+            EventLog.add("Debounce time reached at " + lux() + ": switching to " + name(decision) + ignored(blips));
             blips = 0;
         } else if (after != null && after.equals(before) && debouncer.pendingSince() != beforeSince) {
             // The light level was back for longer than the grace time while nothing was
@@ -277,8 +273,7 @@ public class LuxService extends Service
             blips = 0;
         } else if (after != null && !after.equals(before)) {
             blips = 0;
-            EventLog.add(lux() + ": countdown to " + name(after) + " started ("
-                    + debounceMs() / 1000 + " s)");
+            EventLog.add(lux() + ": countdown to " + name(after) + " started (" + debounceMs() / 1000 + " s)");
         } else if (after == null && before != null) {
             // The interruption that ended the countdown is not one that was ignored.
             EventLog.add(lux() + ": countdown to " + name(before) + " cancelled, the light level stayed on the "
@@ -294,8 +289,8 @@ public class LuxService extends Service
     }
 
     private void saveState() {
-        String signature = debouncer.stable() + "/" + debouncer.pending() + "/"
-                + debouncer.pendingSince() + "/" + debouncer.interruptedSince();
+        String signature = debouncer.stable() + "/" + debouncer.pending() + "/" + debouncer.pendingSince() + "/"
+                + debouncer.interruptedSince();
         if (signature.equals(savedSignature)) {
             return;
         }
@@ -346,8 +341,8 @@ public class LuxService extends Service
     }
 
     private Notification buildNotification(String text) {
-        PendingIntent open = PendingIntent.getActivity(
-                this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent open =
+                PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(getString(R.string.app_name))
