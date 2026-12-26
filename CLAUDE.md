@@ -78,8 +78,10 @@ All app code is in `src/app/luxtheme/`, plain `android.*` APIs, no libraries.
   for the remaining debounce time, because the sensor only reports changes
   and a steady level would otherwise never finish the wait. Time base is
   `SystemClock.elapsedRealtime()`. Seeds `stable` from the current system
-  theme on start, so a manual theme change sticks until the light level next
-  crosses the threshold. A failed switch puts `stable` back to the old side and
+  theme on a fresh start. After a kill, reboot or update it restores the saved
+  `stable` instead, so a manual theme change sticks until the light level next
+  crosses the threshold. If a switch was still running (`switching`), the
+  outcome is unknown and it seeds from the theme. A failed switch puts `stable` back to the old side and
   retries after the next debounce period, at least `RETRY_MIN_MS`. `Handler`
   timers count uptime, which stops in sleep, so `ACTION_SCREEN_ON` re-arms the
   timer from `elapsedRealtime` (`checkAfterSettling`, also used after a
@@ -88,8 +90,8 @@ All app code is in `src/app/luxtheme/`, plain `android.*` APIs, no libraries.
   `status()` are how `MainActivity` reads its state.
   The countdown is written to the `state` preferences file whenever it changes
   (`saveState`) and read back in `restoreOrSeed` when the previous run did not
-  end through `onDestroy` and the boot count is unchanged, since the saved
-  times are `elapsedRealtime`. `onDestroy` clears it, so a deliberate stop
+  end through `onDestroy`. The countdown also needs an unchanged boot count,
+  since the saved times are `elapsedRealtime`; `stable` doesn't. `onDestroy` clears it, so a deliberate stop
   starts fresh. `state` is a separate file on purpose: the settings file has a
   change listener that re-evaluates.
 - **`EventLog.java`** — the "Recent events" list: an in-memory ring of lines,

@@ -55,6 +55,7 @@ public class LuxService
     private static final String S_CANDIDATE = "candidate";
     private static final String S_SINCE = "since";
     private static final String S_INTERRUPTED = "interrupted";
+    private static final String S_SWITCHING = "switching";
 
     /** The running service, for the settings screen. Main thread only. */
     static LuxService instance;
@@ -77,6 +78,8 @@ public class LuxService
     private boolean lastFailed;
     private float lastLux = Float.NaN;
     private int blips;
+    /** Root commands queued or running: until they finish, the theme may not match the debouncer. */
+    private int switching;
     private int bootCount;
     private String savedSignature = "";
     private String lastEvent = "";
@@ -132,31 +135,36 @@ public class LuxService
     }
 
     /**
-     * Continues a countdown left behind by a process that was killed, or else
-     * starts from the theme that is active now, so nothing happens while it
-     * already matches the light level.
+     * Carries on from what a process that was killed left behind: its countdown,
+     * or else the side it last settled on, so a theme set by hand meanwhile stays
+     * until the light level changes sides. Without that, starts from the theme that
+     * is active now, so nothing happens while it already matches the light level.
      */
     private void restoreOrSeed() {
         long now = SystemClock.elapsedRealtime();
         bootCount = Settings.Global.getInt(getContentResolver(), Settings.Global.BOOT_COUNT, 0);
         boolean killed = state.getBoolean(S_ALIVE, false);
         boolean sameBoot = state.getInt(S_BOOT, -1) == bootCount;
+        // Killed during a switch: whether it happened is unknown, only the active theme tells.
+        boolean settled = killed && !state.getBoolean(S_SWITCHING, false);
+        Boolean stable = decode(state.getInt(S_STABLE, -1));
         Boolean candidate = decode(state.getInt(S_CANDIDATE, -1));
         long since = state.getLong(S_SINCE, -1);
 
         String origin = !killed ? "" : sameBoot ? ", the previous run was killed" : ", after a reboot";
         String detail;
         // The saved times are only comparable within one boot of the device.
-        if (killed && sameBoot && candidate != null && since >= 0 && since <= now) {
+        if (settled && sameBoot && candidate != null && since >= 0 && since <= now) {
             long interrupted = state.getLong(S_INTERRUPTED, -1);
-            debouncer.restore(
-                    decode(state.getInt(S_STABLE, -1)), candidate, since, interrupted <= now ? interrupted : -1);
+            debouncer.restore(stable, candidate, since, interrupted <= now ? interrupted : -1);
             detail = "continuing the countdown to " + name(candidate) + " (" + (now - since) / 1000 + " s so far)";
         } else {
             int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
             boolean themeDark = night == Configuration.UI_MODE_NIGHT_YES;
-            debouncer.setStable(themeDark);
-            detail = "theme is " + name(themeDark);
+            boolean keep = settled && stable != null && stable != themeDark;
+            debouncer.setStable(keep ? stable : Boolean.valueOf(themeDark));
+            detail = "theme is " + name(themeDark)
+                    + (keep ? ", kept until the light level changes from the " + name(stable) + " side" : "");
         }
         EventLog.add("Monitor started (pid " + Process.myPid() + origin + "): " + detail);
         state.edit().putBoolean(S_ALIVE, true).putInt(S_BOOT, bootCount).apply();
@@ -248,6 +256,9 @@ public class LuxService
             return;
         }
         logChange(decision, before, beforeSince, wasInterrupted);
+        if (decision != null) {
+            switching++;
+        }
         saveState();
         if (decision != null) {
             apply(decision);
@@ -290,7 +301,7 @@ public class LuxService
 
     private void saveState() {
         String signature = debouncer.stable() + "/" + debouncer.pending() + "/" + debouncer.pendingSince() + "/"
-                + debouncer.interruptedSince();
+                + debouncer.interruptedSince() + "/" + (switching > 0);
         if (signature.equals(savedSignature)) {
             return;
         }
@@ -302,6 +313,7 @@ public class LuxService
                 .putInt(S_CANDIDATE, encode(debouncer.pending()))
                 .putLong(S_SINCE, debouncer.pendingSince())
                 .putLong(S_INTERRUPTED, debouncer.interruptedSince())
+                .putBoolean(S_SWITCHING, switching > 0)
                 .apply();
     }
 
@@ -316,11 +328,13 @@ public class LuxService
         if (destroyed) {
             return;
         }
+        switching--;
         lastFailed = error != null;
         if (error == null) {
             String time = DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date());
             setEvent("Switched to " + name(dark) + " at " + time);
             EventLog.add("Switched to " + name(dark));
+            saveState();
         } else {
             setEvent("Could not switch: " + error);
             EventLog.add("Could not switch to " + name(dark) + ": " + error);
@@ -328,6 +342,7 @@ public class LuxService
             // attempted again after the next wait. A countdown back to the old side that
             // started meanwhile is dropped with it, since the theme is already there.
             debouncer.setStable(!dark);
+            saveState();
             if (!Float.isNaN(lastLux)) {
                 evaluate();
             }

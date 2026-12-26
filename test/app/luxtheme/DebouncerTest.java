@@ -112,6 +112,15 @@ public class DebouncerTest {
         changed.restore(false, true, 1 * MIN, -1);
         check(changed.update(false, 30 * MIN, DB, GRACE) == null, "late restart, light is back: no switch");
         check(changed.check(30 * MIN + 3 * S, DB, GRACE) == null && changed.pending() == null, "and it cancels");
+
+        // Nothing was pending: the side is kept, so a theme set by hand meanwhile stays...
+        Debouncer idle = new Debouncer();
+        idle.restore(false, null, 0, -1);
+        check(idle.update(false, 30 * MIN, DB, GRACE) == null && idle.pending() == null, "same side stays idle");
+        check(idle.check(60 * MIN, DB, GRACE) == null, "and nothing switches later");
+        // ...until the light level changes sides.
+        check(idle.update(true, 61 * MIN, DB, GRACE) == null, "other side starts a countdown");
+        check(Boolean.TRUE.equals(idle.check(66 * MIN, DB, GRACE)), "which completes");
     }
 
     static void check(boolean ok, String what) {

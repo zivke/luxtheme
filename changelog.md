@@ -4,6 +4,13 @@ All notable user-visible changes to Lux Theme. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions are the
 `versionName` in `AndroidManifest.xml`.
 
+## [Unreleased]
+
+### Fixed
+- A theme set by hand was switched back after the debounce time if the monitor
+  restarted (killed by Android, a reboot, an app update), although the light
+  level had not crossed the threshold. It now stays until that happens.
+
 ## [1.4.1] - 2026-12-24
 
 ### Changed

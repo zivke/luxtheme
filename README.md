@@ -22,7 +22,8 @@ later; it will not install on Android 9 or older.
 - **Debounce:** the countdown is cancelled when the reading goes back to the other side for 3
   seconds (a quarter of the debounce time if that is shorter). Shorter blips are ignored.
 - **Restarts:** if Android kills the monitor, a running countdown carries on when it restarts.
-- **Manual changes:** a theme you set by hand stays until the light level next crosses the threshold.
+- **Manual changes:** a theme you set by hand stays until the light level next crosses the threshold,
+  also if the monitor restarts meanwhile.
 - **Defaults:** 10 lux and 300 seconds. Both are editable in the app.
 
 A foreground service with a permanent notification does the watching and is
