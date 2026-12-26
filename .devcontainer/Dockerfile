@@ -20,7 +20,7 @@ RUN pip install --no-cache-dir --break-system-packages --only-binary :all: --req
 # Build number of the command-line tools: https://developer.android.com/studio
 ARG CMDLINE_TOOLS_BUILD=15859902
 ARG ANDROID_PLATFORM=android-30
-ARG ANDROID_BUILD_TOOLS=34.0.0
+ARG ANDROID_BUILD_TOOLS=37.0.0
 
 ENV ANDROID_HOME=/opt/android-sdk
 ENV PATH=${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${PATH}

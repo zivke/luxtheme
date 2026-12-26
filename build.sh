@@ -6,7 +6,7 @@
 #                        installs next to the release instead of over it.
 #
 # The tools come from one of:
-#   ANDROID_HOME=/path/to/sdk   Android SDK with platform android-30 and any build-tools
+#   ANDROID_HOME=/path/to/sdk   Android SDK with platform android-30 and build-tools 35 or newer
 #   TOOLS=/path/to/dir          loose files: aapt2, android-30.jar, d8.jar, d8deps/*.jar, apksig.jar
 #
 # STRICT=1 turns compiler warnings into errors (`make check`).

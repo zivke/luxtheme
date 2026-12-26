@@ -13,7 +13,7 @@ with a throwaway key.
 
 Ubuntu 24.04 (`mcr.microsoft.com/devcontainers/base`), OpenJDK 21, Python 3
 and an Android SDK in `/opt/android-sdk` with exactly three packages:
-`platform-tools` (adb), `platforms;android-30` and `build-tools;34.0.0`. The
+`platform-tools` (adb), `platforms;android-30` and `build-tools;37.0.0`. The
 versions are `ARG`s at the top of the Dockerfile. Building the image accepts
 the Android SDK licence agreements (`sdkmanager --licenses`).
 

@@ -90,8 +90,8 @@ count down.
 
 No Gradle. You need a JDK (11 or newer; tested with 21), Python 3 and the Android build tools.
 
-With an Android SDK that has platform `android-30` and any `build-tools`
-version installed:
+With an Android SDK that has platform `android-30` and `build-tools` 35 or
+newer installed:
 
 ```sh
 ANDROID_HOME=/path/to/sdk ./build.sh
@@ -103,7 +103,8 @@ Without an SDK, put these files in one directory and point `TOOLS` at it:
 |---|---|
 | `aapt2` | [iBotPeaches/Apktool](https://github.com/iBotPeaches/Apktool), `prebuilt/linux/aapt2` |
 | `android-30.jar` | [Sable/android-platforms](https://github.com/Sable/android-platforms), `android-30/android.jar` |
-| `d8.jar`, `d8deps/*.jar`, `apksig.jar` | [facebook/buck](https://github.com/facebook/buck), `third-party/java` (`d8`, its dependencies, `aosp/apksig.jar`) |
+| `d8.jar`, `d8deps/*.jar` | [facebook/buck](https://github.com/facebook/buck), `third-party/java` (`d8`, its dependencies) |
+| `apksig.jar` | [Google's Maven repository](https://maven.google.com/web/index.html#com.android.tools.build:apksig), `com.android.tools.build:apksig`, tested with 9.5.3; buck's is too old |
 
 ```sh
 TOOLS=/path/to/dir ./build.sh

@@ -119,7 +119,8 @@ adaptive launcher icon and the notification icon (vector drawables).
 
 - No inner (non-static) or anonymous classes: the D8 in build-tools 34 crashes
   on them as compiled by the JDK 21 `javac` (`NullPointerException ...
-  String.length()`). Use lambdas or `static` nested classes.
+  String.length()`). The one in 37 doesn't, but loose `TOOLS` files can be
+  older. Use lambdas or `static` nested classes.
 - Keep `Debouncer` free of Android imports so `make test` stays a plain JVM
   test. Add a case to `test/app/luxtheme/DebouncerTest.java` when the
   switching rules change.

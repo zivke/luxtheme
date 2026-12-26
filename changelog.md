@@ -6,6 +6,10 @@ All notable user-visible changes to Lux Theme. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Building with the Android SDK needs `build-tools` 35 or newer. Without an
+  SDK, `build.sh --debug` needs a newer `apksig.jar` (README, *Build*).
+
 ### Fixed
 - A theme set by hand was switched back after the debounce time if the monitor
   restarted (killed by Android, a reboot, an app update), although the light

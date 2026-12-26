@@ -1,5 +1,6 @@
 import com.android.apksig.ApkSigner;
 import com.android.apksig.ApkVerifier;
+import com.android.apksig.KeyConfig;
 
 import java.io.File;
 import java.security.KeyStore;
@@ -35,7 +36,8 @@ public class Sign {
         X509Certificate cert = (X509Certificate) ks.getCertificate(alias);
 
         ApkSigner.SignerConfig signer =
-                new ApkSigner.SignerConfig.Builder(alias, key, Collections.singletonList(cert)).build();
+                new ApkSigner.SignerConfig.Builder(alias, new KeyConfig.Jca(key), Collections.singletonList(cert))
+                        .build();
         new ApkSigner.Builder(Collections.singletonList(signer))
                 .setInputApk(in)
                 .setOutputApk(out)
