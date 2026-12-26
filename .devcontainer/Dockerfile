@@ -8,8 +8,12 @@ ARG DEBIAN_FRONTEND=noninteractive
 # JDK: javac for build.sh, and the SDK's own tools (sdkmanager, d8,
 # apksigner) are Java. Python runs tools/package.py.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      openjdk-21-jdk-headless python3 make unzip zip \
+      openjdk-21-jdk-headless python3 python3-pip make unzip zip \
     && rm -rf /var/lib/apt/lists/*
+
+# Formatters and linters for `make check`.
+COPY lint-tools.txt /tmp/
+RUN pip install --no-cache-dir --break-system-packages --only-binary :all: --require-hashes -r /tmp/lint-tools.txt
 
 # Android SDK. No login is needed, so it lives in the image rather than a
 # volume: command-line tools first, then only the three packages build.sh uses.

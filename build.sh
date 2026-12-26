@@ -8,6 +8,8 @@
 # The tools come from one of:
 #   ANDROID_HOME=/path/to/sdk   Android SDK with platform android-30 and any build-tools
 #   TOOLS=/path/to/dir          loose files: aapt2, android-30.jar, d8.jar, d8deps/*.jar, apksig.jar
+#
+# STRICT=1 turns compiler warnings into errors (`make check`).
 set -eu
 cd "$(dirname "$0")"
 
@@ -56,7 +58,7 @@ rm -rf build && mkdir -p build/gen build/classes build/dex build/tools
 
 find src build/gen -name '*.java' >build/sources.txt
 # --release 8 supplies the lambda bootstrap classes that android.jar leaves out.
-javac -nowarn -Xlint:-options --release 8 -classpath "$ANDROID_JAR" \
+javac -Xlint:all,-options ${STRICT:+-Werror} --release 8 -classpath "$ANDROID_JAR" \
     -d build/classes @build/sources.txt
 
 find build/classes -name '*.class' >build/classes.txt
@@ -78,6 +80,6 @@ if [ ! -f "$DEBUG_KEY" ]; then
     keytool -genkeypair -keystore "$DEBUG_KEY" -storepass android -keypass android -alias androiddebugkey \
         -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 fi
-javac -nowarn -cp "$APKSIG_JAR" -d build/tools tools/Sign.java
+javac -Xlint:all ${STRICT:+-Werror} -cp "$APKSIG_JAR" -d build/tools tools/Sign.java
 java -cp "$APKSIG_JAR:build/tools" Sign "$DEBUG_KEY" androiddebugkey android build/unsigned.apk luxtheme-debug.apk
 ls -l luxtheme-debug.apk

@@ -33,6 +33,8 @@ Everything goes through the `Makefile` (`make help` lists targets).
   `app.luxtheme.debug`, so it installs next to the release.
 - `make test` — compiles `Debouncer` + `DebouncerTest` and runs them on the
   local JVM. No device, no Android classes.
+- `make format`: formats all code. `make check`: everything CI runs (lint, test,
+  debug and release build with compiler warnings as errors).
 - `make connect DEVICE_IP=…` — `adb connect` over the network.
 - `make run-debug`: build the debug APK, install it, open it. `make install` /
   `make run` install a `luxtheme.apk` the user signed; they never build.
@@ -121,7 +123,9 @@ adaptive launcher icon and the notification icon (vector drawables).
   switching rules change.
 - No new dependencies and no Gradle without asking. The point of the project
   is that it builds from a shell script.
-- Four-space indent for Java, XML, shell and Python (`.editorconfig`).
+- Style is settled by tools: clang-format for Java, shfmt and ShellCheck for
+  shell, ruff for Python, `javac -Xlint:all` for Java mistakes. Android's own
+  lint isn't used. Versions are pinned in `.devcontainer/lint-tools.txt`. XML has no tool: four-space indent.
 - Layout text goes in `res/values/strings.xml`. The status and toast strings
   built in code are the existing exception.
 - Raising `targetSdkVersion` is not a one-line change: 31+ restricts starting

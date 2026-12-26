@@ -20,8 +20,13 @@ DEVICE    ?=
 ADB       := adb $(if $(DEVICE),-s $(DEVICE))
 TEST_OUT  := build/test
 
+# Files to format and lint, including new ones that aren't committed yet.
+FILES      = $(shell git ls-files --cached --others --exclude-standard '$(1)')
+JAVA       = $(call FILES,*.java)
+SHELL_SRC  = $(call FILES,*.sh)
+
 .DEFAULT_GOAL := build
-.PHONY: build debug test connect install run install-debug run-debug stop uninstall logcat clean help
+.PHONY: build debug test format lint check connect install run install-debug run-debug stop uninstall logcat clean help
 
 ## build: the release APK, unsigned (luxtheme-unsigned.apk)
 build:
@@ -34,8 +39,30 @@ debug:
 ## test: run the debounce-logic test on the local JVM (no device needed)
 test:
 	@mkdir -p $(TEST_OUT)
-	javac -nowarn -d $(TEST_OUT) src/app/luxtheme/Debouncer.java test/app/luxtheme/DebouncerTest.java
+	javac -Xlint:all -Werror -d $(TEST_OUT) src/app/luxtheme/Debouncer.java test/app/luxtheme/DebouncerTest.java
 	java -ea -cp $(TEST_OUT) app.luxtheme.DebouncerTest
+
+## format: format all Java, shell and Python code
+format:
+	@git rev-parse --is-inside-work-tree >/dev/null
+	clang-format -i $(JAVA)
+	shfmt -w $(SHELL_SRC)
+	ruff check --fix --select I tools
+	ruff format tools
+
+## lint: check the formatting and look for mistakes, without changing anything
+lint:
+	@git rev-parse --is-inside-work-tree >/dev/null
+	clang-format --dry-run -Werror $(JAVA)
+	shfmt -d $(SHELL_SRC)
+	shellcheck $(SHELL_SRC)
+	ruff format --check tools
+	ruff check tools
+
+## check: everything CI runs: lint, test, debug and release build, with compiler warnings as errors
+check: lint test
+	STRICT=1 ./build.sh --debug
+	STRICT=1 ./build.sh
 
 ## connect: attach to the device over the network (make connect DEVICE_IP=192.168.1.50)
 connect:

@@ -17,6 +17,9 @@ and an Android SDK in `/opt/android-sdk` with exactly three packages:
 versions are `ARG`s at the top of the Dockerfile. Building the image accepts
 the Android SDK licence agreements (`sdkmanager --licenses`).
 
+The formatters and linters behind `make check` (clang-format, ruff, shfmt,
+ShellCheck) are pinned by hash in `lint-tools.txt`.
+
 There is no emulator. The app depends on a `su` that ordinary apps may call,
 which the stock emulator images do not have, so testing happens on a real
 rooted device.

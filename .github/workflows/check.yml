@@ -1,4 +1,4 @@
-# Tests and builds the unsigned APK in the dev container's image. For a release tag, the APK in the run's artifacts is
+# Lints, tests and builds the unsigned APK in the dev container's image. For a release tag, the APK in the run's artifacts is
 # the one to sign (README.md, Signing).
 name: check
 
@@ -16,5 +16,5 @@ jobs:
   check:
     uses: zivke/.github/.github/workflows/make.yml@main
     with:
-      targets: test build
+      targets: check
       artifact: luxtheme-unsigned.apk

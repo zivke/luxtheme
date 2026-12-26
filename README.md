@@ -137,14 +137,16 @@ make test
 
 ## Development
 
-The repository includes a VS Code devcontainer with the JDK, the Android SDK
-and adb, so nothing has to be installed on the host. Open the folder in VS
+The repository includes a VS Code devcontainer with the JDK, the Android SDK,
+adb, the formatters and the linters, so nothing has to be installed on the host. Open the folder in VS
 Code, choose *Reopen in Container*, then:
 
 ```sh
 make debug                           # luxtheme-debug.apk
 make build                           # luxtheme-unsigned.apk
 make test                            # debounce logic on the local JVM
+make format                          # format all code
+make check                           # everything CI runs: lint, test, build
 make connect DEVICE_IP=192.168.1.50  # adb over the network
 make run-debug                       # install the debug APK and open the app
 ```
@@ -161,7 +163,7 @@ Changes are recorded in [changelog.md](changelog.md).
 | `res/` | Layout, strings, icons |
 | `tools/` | Packaging and signing helpers used by `build.sh` |
 | `test/` | JVM test for the debounce logic |
-| `build.sh`, `Makefile` | The build itself, and shortcuts for build, debug, test, install and run |
+| `build.sh`, `Makefile` | The build itself, and shortcuts for build, debug, test, format, check, install and run |
 | `.devcontainer/`, `.vscode/`, `.github/`, `CLAUDE.md` | Development environment and editor/assistant configuration |
 
 ## Disclaimer
