@@ -20,8 +20,8 @@ DEVICE    ?=
 ADB       := adb $(if $(DEVICE),-s $(DEVICE))
 TEST_OUT  := build/test
 
-# Files to format and lint, including new ones that aren't committed yet.
-FILES      = $(shell git ls-files --cached --others --exclude-standard '$(1)')
+# Files to format and lint, with new ones that aren't committed yet and without deleted ones (wildcard drops those).
+FILES      = $(wildcard $(shell git ls-files --cached --others --exclude-standard '$(1)'))
 JAVA       = $(call FILES,*.java)
 SHELL_SRC  = $(call FILES,*.sh)
 
