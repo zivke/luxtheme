@@ -22,7 +22,7 @@ claude --version || true
 
 # --- Android SDK -------------------------------------------------------------
 echo ">> Android SDK: $ANDROID_HOME"
-ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms" | sed 's/^/     /'
+printf '     %s\n' "$ANDROID_HOME"/build-tools/* "$ANDROID_HOME"/platforms/*
 adb version | head -n 1
 
 cat <<'EOF'

@@ -34,7 +34,7 @@ else
         exit 1
     fi
     # Newest installed build-tools unless BUILD_TOOLS names a directory.
-    BUILD_TOOLS="${BUILD_TOOLS:-$(ls -d "$SDK"/build-tools/*/ | sort -V | tail -n 1)}"
+    BUILD_TOOLS="${BUILD_TOOLS:-$(printf '%s\n' "$SDK"/build-tools/*/ | sort -V | tail -n 1)}"
     BUILD_TOOLS="${BUILD_TOOLS%/}"
     AAPT2="$BUILD_TOOLS/aapt2"
     ANDROID_JAR="$SDK/platforms/android-30/android.jar"
@@ -54,12 +54,14 @@ rm -rf build && mkdir -p build/gen build/classes build/dex build/tools
 "$AAPT2" link -o build/base.apk -I "$ANDROID_JAR" ${DEBUG:+--rename-manifest-package app.luxtheme.debug} \
     --manifest AndroidManifest.xml --java build/gen build/res.zip
 
+find src build/gen -name '*.java' >build/sources.txt
 # --release 8 supplies the lambda bootstrap classes that android.jar leaves out.
 javac -nowarn -Xlint:-options --release 8 -classpath "$ANDROID_JAR" \
-    -d build/classes $(find src build/gen -name '*.java')
+    -d build/classes @build/sources.txt
 
+find build/classes -name '*.class' >build/classes.txt
 java -cp "$D8_CP" com.android.tools.r8.D8 --release --min-api 29 \
-    --lib "$ANDROID_JAR" --output build/dex $(find build/classes -name '*.class')
+    --lib "$ANDROID_JAR" --output build/dex @build/classes.txt
 
 python3 tools/package.py build/base.apk build/dex/classes.dex build/unsigned.apk
 
