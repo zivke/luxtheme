@@ -18,7 +18,7 @@ RUN pip install --no-cache-dir --break-system-packages --only-binary :all: --req
 # Android SDK. No login is needed, so it lives in the image rather than a
 # volume: command-line tools first, then only the three packages build.sh uses.
 # Build number of the command-line tools: https://developer.android.com/studio
-ARG CMDLINE_TOOLS_BUILD=15859902
+ARG CMDLINE_TOOLS_BUILD=17093898
 ARG ANDROID_PLATFORM=android-30
 ARG ANDROID_BUILD_TOOLS=37.0.0
 
